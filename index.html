@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birthday Quest</title>
+<style>
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #f8fafc;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+}
+.container {
+  width: 90%;
+  max-width: 800px;
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 0 40px rgba(0,0,0,0.6);
+  display: flex;
+  gap: 20px;
+}
+.left {
+  flex: 1;
+}
+.right {
+  width: 180px;
+  text-align: center;
+}
+
+/* Krishna cartoon (CSS) */
+.krishna {
+  position: relative;
+  width: 120px;
+  height: 160px;
+  margin: auto;
+}
+.face {
+  width: 80px;
+  height: 80px;
+  background: #60a5fa;
+  border-radius: 50%;
+  margin: auto;
+  position: relative;
+}
+.eye {
+  width: 10px;
+  height: 10px;
+  background: black;
+  border-radius: 50%;
+  position: absolute;
+  top: 30px;
+}
+.eye.left { left: 20px; }
+.eye.right { right: 20px; }
+
+.smile {
+  width: 30px;
+  height: 10px;
+  border-bottom: 3px solid black;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.peacock {
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 30px solid #22c55e;
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.dialogue {
+  margin-top: 10px;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+h1 { margin: 0 0 10px; }
+
+button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #facc15;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+.option {
+  display: block;
+  margin: 10px 0;
+  padding: 10px;
+  background: #334155;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.option:hover { background: #475569; }
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+}
+.score {
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  font-size: 14px;
+}
+
+/* Cake Animation */
+.cake {
+  margin-top: 20px;
+}
+.layer {
+  width: 120px;
+  height: 30px;
+  background: #f472b6;
+  margin: auto;
+  border-radius: 10px;
+}
+.candle {
+  width: 10px;
+  height: 30px;
+  background: white;
+  margin: auto;
+  position: relative;
+}
+.flame {
+  width: 10px;
+  height: 10px;
+  background: orange;
+  border-radius: 50%;
+  position: absolute;
+  top: -10px;
+  animation: flicker 0.3s infinite alternate;
+}
+@keyframes flicker {
+  from { transform: scale(1); }
+  to { transform: scale(1.2); }
+}
+</style>
+</head>
+<body>
+<div class="score">Score: <span id="score">0</span>/5</div>
+<div class="container">
+  <div class="left">
+    <h1>🎮 Birthday Quest</h1>
+    <div id="content"></div>
+  </div>
+  <div class="right">
+    <div class="krishna">
+      <div class="peacock"></div>
+      <div class="face">
+        <div class="eye left"></div>
+        <div class="eye right"></div>
+        <div class="smile"></div>
+      </div>
+    </div>
+    <div class="dialogue" id="dialogue">Welcome, seeker 😌</div>
+  </div>
+</div>
+
+<script>
+let step = 0;
+let score = 0;
+
+function setDialogue(text) {
+  document.getElementById('dialogue').innerText = text;
+}
+
+function updateScore() {
+  document.getElementById('score').innerText = score;
+}
+
+function render() {
+  const c = document.getElementById('content');
+
+  if (step === 0) {
+    setDialogue("Ah... another year, another level unlocked 😏");
+    c.innerHTML = `<p>The universe presents 5 trials...</p><button onclick="next()">Begin</button>`;
+  }
+
+  else if (step === 1) {
+    setDialogue("Dharma isn't binary... choose wisely 🧠");
+    c.innerHTML = `
+      <h2>🕉️ Trial of Dharma</h2>
+      <p>If truth harms and lies protect?</p>
+      <div class="option" onclick="correct()">It depends</div>
+      <div class="option" onclick="fail()">Always truth</div>
+      <div class="option" onclick="fail()">Always protection</div>
+    `;
+  }
+
+  else if (step === 2) {
+    setDialogue("Write... reality listens 👀");
+    c.innerHTML = `
+      <h2>✍️ Trial of the Writer</h2>
+      <textarea></textarea>
+      <button onclick="correct()">Submit</button>
+    `;
+  }
+
+  else if (step === 3) {
+    setDialogue("Feel the rhythm, not the logic 🎶");
+    c.innerHTML = `
+      <h2>🎵 Trial of Sound</h2>
+      <p>I have rhythm but no heartbeat?</p>
+      <div class="option" onclick="correct()">Music</div>
+      <div class="option" onclick="fail()">Wind</div>
+    `;
+  }
+
+  else if (step === 4) {
+    setDialogue("Even destiny needs debugging 😏");
+    c.innerHTML = `
+      <h2>💻 Trial of Logic</h2>
+      <pre>if (birthday = true) { celebrate }</pre>
+      <div class="option" onclick="correct()">===</div>
+      <div class="option" onclick="fail()">==</div>
+    `;
+  }
+
+  else if (step === 5) {
+    setDialogue("Final question... who are you becoming?");
+    c.innerHTML = `
+      <h2>🧠 Trial of Existence</h2>
+      <div class="option" onclick="fail()">Success</div>
+      <div class="option" onclick="correct()">Impact + growth + love</div>
+    `;
+  }
+
+  else if (step === 6) {
+    setDialogue("Ahh... enlightenment achieved 😌");
+    c.innerHTML = `
+      <h2>🎂 Celebration</h2>
+      <div class="cake">
+        <div class="candle"><div class="flame"></div></div>
+        <div class="layer"></div>
+        <div class="layer"></div>
+      </div>
+      <button onclick="finalMsg()">Blow Candle 🎉</button>
+    `;
+  }
+}
+
+function correct() {
+  score++;
+  updateScore();
+  next();
+}
+
+function next() {
+  step++;
+  render();
+}
+
+function fail() {
+  alert("Krishna: Not quite 😄 Try again.");
+}
+
+function finalMsg() {
+  document.getElementById('content').innerHTML = `
+    <h2>🎉 You have completed the quest!</h2>
+    <h3 style="color:#facc15;">
+    I want to see you win in life 💛<br>
+    (Psst: And marry bhabhi and make me maasi plz 😌)
+    </h3>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
